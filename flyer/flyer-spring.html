@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Byte Night at the Hilltop – First Tech Meetup</title>
+<style>
+  /* ===== US Letter ===== */
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 8.5in; height: 11in; overflow: hidden; }
+  body {
+    font-family: 'Russo One', 'Arial Black', sans-serif;
+    color: #fff;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255,0,200,.35), transparent 55%),
+      radial-gradient(ellipse at 85% 30%, rgba(0,230,255,.30), transparent 55%),
+      radial-gradient(ellipse at 50% 100%, rgba(150,0,255,.45), transparent 60%),
+      linear-gradient(180deg, #07031a 0%, #12063a 55%, #1a0640 100%);
+    position: relative;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  /* neon grid floor */
+  .grid {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 3.2in;
+    background-image:
+      linear-gradient(rgba(0,240,255,.35) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(255,0,200,.35) 2px, transparent 2px);
+    background-size: 0.38in 0.38in;
+    transform: perspective(2.2in) rotateX(55deg);
+    transform-origin: bottom;
+    mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent);
+  }
+  .scan {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 2px, transparent 2px 5px);
+  }
+  .frame {
+    position: absolute; inset: 0.18in;
+    border: 4px solid #00f0ff;
+    border-radius: 14px;
+    box-shadow: 0 0 14px #00f0ff, inset 0 0 14px rgba(0,240,255,.6), 0 0 30px rgba(255,0,200,.5);
+    pointer-events: none;
+  }
+  .page {
+    position: relative; z-index: 2;
+    height: 11in; padding: 0.26in 0.42in 0.24in;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+  }
+
+  /* top badges */
+  .topbar { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .badge {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11pt; letter-spacing: 1px;
+    padding: 9px 14px; border-radius: 6px;
+    background: #ff00c8; color: #fff;
+    box-shadow: 0 0 16px #ff00c8, 0 0 4px #fff inset;
+    transform: rotate(-3deg);
+  }
+  .badge.alt {
+    background: #05020f; color: #f8ff2e; border: 3px solid #f8ff2e;
+    box-shadow: 0 0 16px rgba(248,255,46,.8);
+    transform: rotate(3deg);
+  }
+
+  /* title */
+  .title { margin-top: 0.06in; line-height: .8; }
+  .title .byte {
+    font-family: 'Bungee', sans-serif;
+    font-size: 62pt;
+    letter-spacing: 6px;
+    color: #fff;
+    text-shadow:
+      3px 3px 0 #ff00c8, 6px 6px 0 #8a00ff, 9px 9px 0 #00b8d9,
+      0 0 30px rgba(0,240,255,.9), 0 0 60px rgba(255,0,200,.6);
+  }
+  .title .night {
+    font-family: 'Bungee', sans-serif;
+    font-size: 54pt;
+    letter-spacing: 12px;
+    color: #f8ff2e;
+    text-shadow:
+      3px 3px 0 #ff5a00, 6px 6px 0 #ff00c8,
+      0 0 28px rgba(248,255,46,.8);
+  }
+  .at-hilltop {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14pt; margin-top: 0.08in;
+    color: #00f0ff;
+    text-shadow: 0 0 10px #00f0ff, 0 0 24px #00f0ff;
+    letter-spacing: 2px;
+  }
+  .tagline {
+    margin-top: 0.1in;
+    font-family: 'Bangers', cursive;
+    font-size: 28pt; letter-spacing: 3px;
+    color: #fff;
+    text-shadow: 3px 3px 0 #ff00c8, 0 0 18px rgba(255,0,200,.8);
+  }
+  .tagline span { color: #f8ff2e; text-shadow: 3px 3px 0 #ff5a00; }
+
+  /* date / venue row */
+  .info {
+    width: 100%; margin-top: 0.1in;
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: 0.18in;
+  }
+  .box {
+    border-radius: 14px; padding: 0.1in 0.16in;
+    background: rgba(5,2,20,.78);
+  }
+  .box.date { border: 4px solid #ff00c8; box-shadow: 0 0 18px rgba(255,0,200,.8), inset 0 0 14px rgba(255,0,200,.35); }
+  .box.venue { border: 4px solid #00f0ff; box-shadow: 0 0 18px rgba(0,240,255,.8), inset 0 0 14px rgba(0,240,255,.35); }
+  .box .lbl {
+    font-family: 'Press Start 2P', monospace; font-size: 9pt;
+    letter-spacing: 1px; opacity: .95;
+  }
+  .date .lbl { color: #ff6be3; }
+  .venue .lbl { color: #6bf6ff; }
+  .date .day { font-family: 'Bebas Neue', sans-serif; font-size: 34pt; line-height: .95; letter-spacing: 3px; margin-top: 6px; }
+  .date .full { font-family: 'Bebas Neue', sans-serif; font-size: 34pt; line-height: .95; letter-spacing: 2px; color: #f8ff2e; text-shadow: 0 0 14px rgba(248,255,46,.7); }
+  .date .time { font-family: 'Bebas Neue', sans-serif; font-size: 38pt; line-height: .95; letter-spacing: 3px; color: #00f0ff; text-shadow: 0 0 14px rgba(0,240,255,.8); }
+  .date .recur { font-family: 'Russo One', sans-serif; font-size: 10.5pt; margin-top: 6px; color: #ddd; }
+  .venue .name { font-family: 'Bebas Neue', sans-serif; font-size: 34pt; line-height: .92; letter-spacing: 1.5px; margin-top: 8px; }
+  .venue .name b { color: #f8ff2e; font-weight: normal; }
+  .venue .addr { font-family: 'Russo One', sans-serif; font-size: 15pt; margin-top: 10px; line-height: 1.3; color: #fff; }
+  .venue .wifi { font-family: 'Russo One', sans-serif; font-size: 12pt; margin-top: 10px; color: #6bf6ff; }
+
+  /* topics */
+  .section-h {
+    font-family: 'Bangers', cursive; font-size: 25pt; letter-spacing: 3px;
+    margin-top: 0.1in; color: #fff;
+    text-shadow: 2px 2px 0 #8a00ff, 0 0 12px rgba(0,240,255,.8);
+  }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px 9px; margin-top: 0.06in; width: 100%; }
+  .chip {
+    font-family: 'Russo One', sans-serif; font-size: 13.5pt;
+    padding: 5px 14px; border-radius: 999px;
+    background: rgba(5,2,20,.8); border: 3px solid;
+  }
+  .c1 { border-color: #00f0ff; color: #a9f8ff; box-shadow: 0 0 10px rgba(0,240,255,.7); }
+  .c2 { border-color: #ff00c8; color: #ffb3ee; box-shadow: 0 0 10px rgba(255,0,200,.7); }
+  .c3 { border-color: #f8ff2e; color: #fdffb0; box-shadow: 0 0 10px rgba(248,255,46,.7); }
+  .c4 { border-color: #7dff4a; color: #ccffb8; box-shadow: 0 0 10px rgba(125,255,74,.7); }
+
+  .howto {
+    width: 100%; margin-top: 0.1in;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.16in;
+  }
+  .how {
+    border-radius: 12px; padding: 0.08in 0.14in;
+    background: rgba(5,2,20,.75);
+    border: 3px dashed rgba(255,255,255,.55);
+    font-family: 'Russo One', sans-serif; font-size: 14pt; line-height: 1.25;
+  }
+  .how b { display: block; font-family: 'Bangers', cursive; font-size: 22pt; letter-spacing: 2px; font-weight: normal; color: #f8ff2e; }
+
+  /* deal banner */
+  .deal {
+    width: 100%; margin-top: 0.1in;
+    border-radius: 16px; padding: 0.09in 0.2in;
+    background: linear-gradient(90deg, #ff00c8, #ff5a00 50%, #f8ff2e);
+    color: #15031f;
+    box-shadow: 0 0 26px rgba(255,0,200,.8), 0 0 40px rgba(248,255,46,.4);
+    display: flex; align-items: center; justify-content: center; gap: 0.22in;
+  }
+  .deal .star {
+    width: 0.8in; height: 0.8in; flex: none;
+    background: #15031f; color: #f8ff2e;
+    clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Press Start 2P', monospace; font-size: 8pt; text-align: center;
+  }
+  .deal .txt { text-align: center; width: 100%; }
+  .deal .big { font-family: 'Bungee', sans-serif; font-size: 28pt; line-height: 1; color: #15031f; }
+  .deal .sub { font-family: 'Bangers', cursive; font-size: 16.5pt; white-space: nowrap; letter-spacing: 2px; color: #3a0640; }
+
+
+  .retro {
+    width: 100%; margin-top: 0.07in;
+    border-radius: 14px; padding: 0.045in 0.12in 0.045in;
+    background: rgba(5,2,20,.82);
+    border: 3px solid #7dff4a;
+    box-shadow: 0 0 16px rgba(125,255,74,.7), inset 0 0 12px rgba(125,255,74,.25);
+  }
+  .retro .big {
+    font-family: 'Bangers', cursive; font-size: 18pt; letter-spacing: 2px;
+    color: #ccffb8; line-height: 1;
+    text-shadow: 0 0 10px rgba(125,255,74,.8);
+  }
+  .retro .sub b { font-family: 'Bangers', cursive; font-size: 16pt; letter-spacing: 1.5px; font-weight: normal; color: #ccffb8; }
+  .retro .sub {
+    font-family: 'Russo One', sans-serif; font-size: 10pt; margin-top: 0; white-space: nowrap;
+    color: #fff; line-height: 1.25;
+  }
+
+  /* footer */
+  .foot { width: 100%; margin-top: auto; padding-top: 0.04in; }
+  .practical {
+    font-family: 'Russo One', sans-serif; font-size: 16pt; letter-spacing: 1px;
+    color: #fff; text-shadow: 0 0 8px rgba(0,240,255,.8);
+  }
+  .small {
+    font-family: 'Russo One', sans-serif; font-size: 11.5pt; margin-top: 5px;
+    color: #cfc8ff;
+  }
+  .small b { color: #f8ff2e; font-weight: normal; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="scan"></div>
+  <div class="frame"></div>
+
+  <div class="page">
+    <div class="topbar">
+      <div class="badge">★ FIRST MEETUP ★</div>
+      <div class="badge alt">FREE · BEGINNER FRIENDLY</div>
+    </div>
+
+    <div class="title">
+      <div class="byte">BYTE</div>
+      <div class="night">NIGHT</div>
+    </div>
+    <div class="at-hilltop">// TECH NIGHT AT THE HILLTOP //</div>
+    <div class="tagline">PLUG IN. HANG OUT. <span>LEVEL UP.</span></div>
+
+    <div class="info">
+      <!-- ===== EDIT DATE / TIME HERE ===== -->
+      <div class="box date">
+        <div class="lbl">WHEN</div>
+        <div class="day">MONDAY</div>
+        <div class="full">STARTING THIS SPRING</div>
+        <div class="time">6 – 8 PM</div>
+        <div class="recur">Then every 2nd Monday of the month</div>
+      </div>
+      <!-- ===== END EDIT DATE / TIME ===== -->
+
+      <div class="box venue">
+        <div class="lbl">WHERE</div>
+        <div class="name">MCCOY'S<br><b>HILLTOP</b><br>BAR &amp; GRILL</div>
+        <div class="addr">East 1½ Mile Rd<br>Sault Ste. Marie, MI</div>
+        <div class="wifi">Free Wi-Fi via Starlink</div>
+      </div>
+    </div>
+
+    <div class="section-h">INTO TECH? YOU BELONG HERE.</div>
+    <div class="chips">
+      <div class="chip c1">Computers &amp; PC Builds</div>
+      <div class="chip c2">Coding</div>
+      <div class="chip c3">Gaming PCs</div>
+      <div class="chip c4">Raspberry Pi &amp; Cyberdecks</div>
+      <div class="chip c2">3D Printing</div>
+      <div class="chip c1">Ham Radio · Mesh · LoRa</div>
+      <div class="chip c3">Cybersecurity</div>
+      <div class="chip c4">AI</div>
+    </div>
+
+    <div class="howto">
+      <div class="how"><b>SHOW IT OFF</b>Bring a project for a quick 5–10 min show-and-tell demo</div>
+      <div class="how"><b>OR JUST HANG OUT</b>Meet other tech people, ask questions, pick up ideas</div>
+    </div>
+
+    <div class="deal">
+            <div class="txt">
+        <div class="big">DISCOUNTED APPETIZERS</div>
+        <div class="sub">App deals for the meetup crew · Be the first to taste-test new recipes!</div>
+      </div>
+    </div>
+
+
+    <div class="retro">
+      <div class="sub">Retro games like Mario Kart and pinball will be available for participants to play during the meetup</div>
+    </div>
+
+    <div class="foot">
+      <div class="practical">Free to attend &nbsp;·&nbsp; All skill levels &nbsp;·&nbsp; 21+ for drinks</div>
+      <div class="small"><b>LSSU &amp; Bay Mills students welcome</b> &nbsp;·&nbsp; Questions? Ask for David at the bar</div>
+    </div>
+  </div>
+</body>
+</html>
